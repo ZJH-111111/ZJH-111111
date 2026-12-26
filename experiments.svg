@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 930 370" width="930" height="370" role="img" aria-labelledby="title desc">
   <title id="title">ZJH-111111 · Agent reliability, Go backend and LLM inference</title>
-  <desc id="desc">Traceproof increased coverage from 25 to 81.25 percent using a 30 ms retry budget. On 25,000 presorted pairs replaydiff reduced peak working set from 232.02 to 14.17 MiB. PrefixLab beat the better fixed policy on all 12 seeds with eight 16-token blocks.</desc>
+  <desc id="desc">Traceproof measured 75% claim coverage but only 25% of tasks solved. Four replaydiff configurations each found all 250 seeded changes in 25,000 response pairs. A key-only LRU index cut PrefixLab adaptive CPU replay time by 46.79% in the first seed group and 46.49% in the second.</desc>
   <rect width="930" height="370" rx="16" fill="#102834"/>
   <g font-family="Segoe UI,Helvetica,Arial,sans-serif">
     <g transform="translate(26 27)" fill="none" stroke="#52dbc5" stroke-linecap="round" stroke-linejoin="round" stroke-width="4">
@@ -36,36 +36,48 @@
       <text x="646" y="39">PrefixLab</text>
     </g>
     <g font-size="14" fill="#bed2db">
-      <text x="26" y="63">Answer coverage</text>
-      <text x="336" y="63">Peak working set · median</text>
-      <text x="646" y="63">Wins over both fixed policies</text>
+      <text x="26" y="63">Repeated-answer test</text>
+      <text x="336" y="63">Injected regressions found</text>
+      <text x="646" y="63">Adaptive CPU replay time</text>
     </g>
-    <g font-size="34" font-weight="700">
-      <text x="25" y="108" fill="#52dbc5">25% → 81.25%</text>
-      <text x="335" y="108" fill="#91c9ff">−93.9%</text>
-      <text x="645" y="108" fill="#f8cc80">12 / 12 seeds</text>
+    <g font-size="32" font-weight="700">
+      <text x="25" y="108" fill="#52dbc5">1 of 4 tasks</text>
+      <text x="335" y="108" fill="#91c9ff">250 / 250</text>
+      <text x="645" y="108" fill="#f8cc80">−46.79%</text>
     </g>
     <g fill="#b7cdd7" font-size="13.5">
-      <text x="26" y="146">Check only</text><text x="26" y="174">Retry ≤30 ms</text>
-      <text x="336" y="146">Indexed</text><text x="336" y="174">Sorted</text>
-      <text x="646" y="174">35.87 → 37.67% token reuse</text>
+      <text x="26" y="146">Claims</text><text x="26" y="174">Tasks</text>
+      <text x="336" y="146">Indexed</text><text x="336" y="174">Streaming</text>
+      <text x="646" y="146">Generic</text><text x="646" y="174">Keys only</text>
     </g>
-    <!-- Both coverage bars share [0%, 100%]. Working-set labels are in MiB. -->
-    <path d="M132 141H282 M132 169H282" stroke="#2c4551" stroke-width="10"/>
-    <path d="M132 141h37.5" stroke="#849aa5" stroke-width="10"/>
-    <path d="M132 169h121.875" stroke="#52dbc5" stroke-width="10"/>
-    <path d="M400 141h131" stroke="#849aa5" stroke-width="10"/>
-    <path d="M400 169h8" stroke="#91c9ff" stroke-width="10"/>
+    <!-- Coverage, verified modes (legacy and manifest), and median milliseconds. -->
+    <path d="M89 141H234 M89 169H234" stroke="#2c4551" stroke-width="10"/>
+    <path d="M89 141h108.75" stroke="#849aa5" stroke-width="10"/>
+    <path d="M89 169h36.25" stroke="#52dbc5" stroke-width="10"/>
     <g font-size="13.5" text-anchor="end">
-      <text x="593" y="146">232.02</text>
-      <text x="593" y="174">14.17</text>
+      <text x="283" y="146">75%</text><text x="283" y="174">25%</text>
     </g>
-    <path d="M646 141h254" stroke="#f8cc80" stroke-width="13" stroke-dasharray="17 4.5"/>
+    <g fill="#23465c" stroke="#3a6681">
+      <rect x="418" y="129" width="78" height="23" rx="5"/>
+      <rect x="503" y="129" width="91" height="23" rx="5"/>
+      <rect x="418" y="157" width="78" height="23" rx="5"/>
+      <rect x="503" y="157" width="91" height="23" rx="5"/>
+    </g>
+    <g fill="#c4e3ff" font-size="12.5" text-anchor="middle">
+      <text x="457" y="145">✓ Pair</text><text x="548" y="145">✓ Plan</text>
+      <text x="457" y="173">✓ Pair</text><text x="548" y="173">✓ Plan</text>
+    </g>
+    <path d="M721 141h117" stroke="#849aa5" stroke-width="10"/>
+    <path d="M721 169h62.26" stroke="#f8cc80" stroke-width="10"/>
+    <g font-size="13.5" text-anchor="end">
+      <text x="904" y="146">76.61 ms</text>
+      <text x="904" y="174">40.77 ms</text>
+    </g>
     <g stroke="#33505d"><path d="M26 194H284 M336 194H594 M646 194H904"/></g>
     <g fill="#c3d5df" font-size="14">
-      <text x="26" y="222">4,096 simulated scenarios</text>
-      <text x="336" y="222">MiB · 25k presorted pairs</text>
-      <text x="646" y="222">8 blocks × 16 tokens · CPU replay</text>
+      <text x="26" y="222">9 answers for the same task</text>
+      <text x="336" y="222">25k pairs · 4 configurations</text>
+      <text x="646" y="222">3,456 prompts · 12-run median</text>
     </g>
   </g>
   </g>

@@ -1,23 +1,29 @@
-![ZJH-111111 · Agent reliability, Go backend and LLM inference](experiments.svg)
+![ZJH-111111 · Agent 可靠性、Go 后端与推理系统](experiments.svg)
 
 **计算机科学与技术 · 2028 届**　/　ICPC 亚洲区域赛银牌 × 2　/　`Go` `Python` `C++`
 
-实习时，我参与了排障 Agent 开发和 C++ 服务向 Go 的迁移。下面三个项目用合成数据复现我感兴趣的工程问题，每个实验都保留了对照组和失效场景。
+在排障 Agent 开发和 C++ 服务向 Go 迁移的实习中，我经常思考，测试通过究竟能证明什么？下面三个项目用合成数据复现工程中的判断难题，附源码、对照实验和失败案例。
 
-### [Traceproof](https://github.com/ZJH-111111/traceproof)　·　Agent 答对了，引用就一定有效吗？
+### [Traceproof](https://github.com/ZJH-111111/traceproof)　·　告警解除，服务就恢复了吗？
 
-5 次并发查询的 945 种合法时序中，**249 种**会让最后返回的查询给出正确答案，却引用了旧证据。用增量状态机在发布前检查引用，再用递推和穷举交叉验证。
+用 SQLite 模拟人工审批、执行前重验和变更后复核。**8 个工作线程并发提交同一操作，只写入 1 次变更**。把告警阈值从 80 调到 100 ms 后，95 ms 的延迟不再触发告警，却仍未达到服务目标。
 
-[回放截图](https://github.com/ZJH-111111/traceproof/blob/main/docs/replay.png)　·　[补查实验与 288 个反例](https://github.com/ZJH-111111/traceproof/blob/main/docs/experiments.md)　·　[状态机](https://github.com/ZJH-111111/traceproof/blob/main/traceproof/core.py)
+评测按任务独立计数。同一结论重复 9 次时，按结论的覆盖率为 75%，实际只解决了 **1/4** 的任务。
 
-### [replaydiff](https://github.com/ZJH-111111/replaydiff)　·　迁移验收需要把全部响应放进内存吗？
+[评测报告](https://github.com/ZJH-111111/traceproof/blob/main/docs/replay.png)　·　[审批状态机](https://github.com/ZJH-111111/traceproof/blob/main/traceproof/review.py)　·　[并发与回滚测试](https://github.com/ZJH-111111/traceproof/blob/main/tests/test_review.py)
 
-按请求 ID 流式归并 JSONL，精确比较大整数和十进制数。25,000 对预排序响应的五轮本机测试中，峰值工作集中位数从 **232.02 降到 14.17 MiB**，两种模式均检出 250 个预置回归。
+### [replaydiff](https://github.com/ZJH-111111/replaydiff)　·　新旧服务都漏了同一条请求，谁能发现？
 
-[规模对照图](https://github.com/ZJH-111111/replaydiff/blob/main/bench/scale.svg)　·　[逐轮测量](https://github.com/ZJH-111111/replaydiff/blob/main/bench/RESULTS.md)　·　[归并实现](https://github.com/ZJH-111111/replaydiff/blob/main/diff.go)
+用 Go 将独立请求清单和两份响应按 ID 三路归并，核对运行完成状态与数据快照。在 **25,000 对响应**上，四种配置各自检出 **250/250** 个预置回归，逐条核对了请求 ID、字段路径和变化前后的值。
 
-### [PrefixLab](https://github.com/ZJH-111111/prefixlab)　·　哪些前缀值得占用 KV 缓存？
+单独测量双文件模式，预排序后流式处理的峰值工作集中位数由 **243.81 降至 14.69 MiB**。该组测量不含上游排序和清单校验成本。
 
-用过去 8 次请求的复用量选择下一次写入策略。固定 8 个块、每块 16 个 token，在 3,456 条合成请求的 CPU 回放中，比 LRU 少预填充 **5,088 个 token**。放大预算后，部分场景出现负收益。
+[完整性验收](https://github.com/ZJH-111111/replaydiff/blob/main/docs/plan.md)　·　[全量核验脚本](https://github.com/ZJH-111111/replaydiff/blob/main/bench/verify.py)　·　[性能记录](https://github.com/ZJH-111111/replaydiff/blob/main/bench/RESULTS.md)
 
-[预算热图](https://github.com/ZJH-111111/prefixlab/blob/main/results/study.svg)　·　[逐种子结果](https://github.com/ZJH-111111/prefixlab/blob/main/results/seeds.csv)　·　[在线策略](https://github.com/ZJH-111111/prefixlab/blob/main/prefixlab/cache.py)
+### [PrefixLab](https://github.com/ZJH-111111/prefixlab)　·　多复用一些 token，值得多花多少索引维护开销？
+
+固定准入策略，把通用缓存换成有界的纯键 LRU 索引。两组各 3,456 条请求，自适应策略的 **CPU 模拟耗时分别降低 46.79% 和 46.49%**。三种策略合计 275,328 次逐请求对照均一致。
+
+再固定纯键索引。第一组中，自适应策略比普通 LRU 少预填充 5,088 个 token，但模拟多花 15.56 ms。实际 GPU 收益仍需在推理引擎上验证。
+
+[原始计时](https://github.com/ZJH-111111/prefixlab/blob/main/results/index-bench.json)　·　[纯键索引](https://github.com/ZJH-111111/prefixlab/blob/main/prefixlab/index.py)　·　[预算热图](https://github.com/ZJH-111111/prefixlab/blob/main/results/study.svg)
